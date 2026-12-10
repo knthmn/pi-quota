@@ -86,8 +86,16 @@ function unifiedWindow(
   ) {
     status = "warning";
   }
-  if (utilization === undefined && status === undefined) return undefined;
   const isOverage = claim === "overage";
+  const disabledReason = isOverage
+    ? nonEmptyString(h[`${UNIFIED}overage-disabled-reason`])
+    : undefined;
+  const disabled =
+    disabledReason !== undefined && disabledReason !== "out_of_credits";
+  if (disabled) status = undefined;
+  if (utilization === undefined && status === undefined && !disabled) {
+    return undefined;
+  }
   return compact<QuotaWindow>({
     id: spec.id,
     observedAt,
@@ -100,6 +108,7 @@ function unifiedWindow(
       utilization === undefined ? undefined : fractionPrecision(rawUtilization),
     resetsAt,
     status,
+    enforced: isOverage ? !disabled : undefined,
   });
 }
 

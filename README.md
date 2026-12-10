@@ -26,7 +26,7 @@ Subscription and rate-limit quota for [pi-ai](https://github.com/earendil-works/
 
 Window ids:
 
-- Subscriptions: `5h`, `7d`, and model-scoped weeks such as `7d:opus` or `7d:fable` (Anthropic, from the model family or a slug of its name). Anthropic also reports `overage` from headers. Codex names a window by its length (`5h` and `7d` when the length is missing), and prefixes extra metered limits with their name, such as `codex_spark:5h`.
+- Subscriptions: `5h`, `7d`, and model-scoped weeks such as `7d:opus` or `7d:fable` (Anthropic, from the model family or a slug of its name). Anthropic also reports `overage` from headers. It has `enforced: false` and no status when extra usage is turned off, and `exhausted` only when extra usage is on and spent. Codex names a window by its length (`5h` and `7d` when the length is missing), and prefixes extra metered limits with their name, such as `codex_spark:5h`.
 - API keys: per-minute buckets `rpm`, `tpm`, `itpm` and `otpm`, with counts in `amount`.
 
 Balances: `extra_usage` (Anthropic, USD) and `credits` (Codex).

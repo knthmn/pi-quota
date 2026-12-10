@@ -45,7 +45,7 @@ describe("parseAnthropicUnifiedHeaders", () => {
         observedAt: NOW,
         source: "headers",
         kind: "calendar",
-        status: "exhausted",
+        enforced: false,
       },
     ]);
     expect(obs?.raw).toMatchObject({
@@ -62,6 +62,7 @@ describe("parseAnthropicUnifiedHeaders", () => {
     expect(byId.get("7d")).toMatchObject({ used: 0.81, status: "warning" });
     expect(byId.get("overage")).toMatchObject({
       status: "ok",
+      enforced: true,
       resetsAt: 1_790_000_000_000,
     });
   });
@@ -94,6 +95,21 @@ describe("parseAnthropicUnifiedHeaders", () => {
         resetsAt: 1_788_852_525_000,
       }),
     ]);
+  });
+
+  test("keeps spent overage exhausted", () => {
+    const obs = parseAnthropicUnifiedHeaders(
+      {
+        "anthropic-ratelimit-unified-overage-status": "rejected",
+        "anthropic-ratelimit-unified-overage-disabled-reason": "out_of_credits",
+      },
+      NOW,
+    );
+    expect(obs?.windows[0]).toMatchObject({
+      id: "overage",
+      status: "exhausted",
+      enforced: true,
+    });
   });
 
   test("reads a 429 on the Opus weekly claim", () => {
