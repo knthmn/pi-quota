@@ -1,0 +1,10 @@
+name: Setup
+description: Install Vite+, Node.js, pnpm and the workspace dependencies.
+
+runs:
+  using: composite
+  steps:
+    - uses: voidzero-dev/setup-vp@v1.21.1
+      with:
+        node-version-file: .node-version
+        cache: true
