@@ -13,6 +13,61 @@ Subscription and rate-limit quota for [pi-ai](https://github.com/earendil-works/
 
 `@earendil-works/pi-ai` `^1.8.0` is a peer dependency. The package is ESM only.
 
+## Built-in adapters
+
+`pi-quota/adapters` exports one adapter per pi-ai built-in provider. The tracker uses them after the adapters the application passes. An adapter matches on the model's `api`, the host of its `baseUrl` and the auth type, never on the provider id, so renamed providers (such as connection ids) keep working.
+
+| Adapter           | Matches                                                          | Headers                         | Stream event        | Pull                                           |
+| ----------------- | ---------------------------------------------------------------- | ------------------------------- | ------------------- | ---------------------------------------------- |
+| `anthropicOAuth`  | api `anthropic-messages`, host `api.anthropic.com`, OAuth        | `anthropic-ratelimit-unified-*` |                     | `/api/oauth/usage`, every 3 min at most        |
+| `anthropicApiKey` | api `anthropic-messages`, host `api.anthropic.com`, API key      | `anthropic-ratelimit-*`         |                     |                                                |
+| `codex`           | api `openai-codex-responses`, host `chatgpt.com`, not an API key | `x-codex-*`                     | `codex.rate_limits` | `/backend-api/wham/usage`, every 1 min at most |
+| `openaiApiKey`    | host `api.openai.com`, API key                                   | `x-ratelimit-*`                 |                     |                                                |
+
+Window ids:
+
+- Subscriptions: `5h`, `7d`, and model-scoped weeks such as `7d:opus` or `7d:fable` (Anthropic, from the model family or a slug of its name). Anthropic also reports `overage` from headers. It has `enforced: false` and no status when extra usage is turned off, and `exhausted` only when extra usage is on and spent. Codex names a window by its length (`5h` and `7d` when the length is missing), and prefixes extra metered limits with their name, such as `codex_spark:5h`.
+- API keys: per-minute buckets `rpm`, `tpm`, `itpm` and `otpm`, with counts in `amount`.
+
+Balances: `extra_usage` (Anthropic, USD) and `credits` (Codex).
+
+All formats except the API-key headers are undocumented. Parsers return `undefined` for anything they cannot read instead of throwing, including a usage endpoint body that is not JSON, and each observation keeps the provider payload, or the matching headers, in `raw`. A pull that answers 429 throws `QuotaRateLimitError`. Every reading sets `precision` from the digits the source sent (0.01 for a whole percent, 0.001 for one decimal), so a merged window does not keep a stale rounding. Pulls set `status` to `ok` only when nothing suggests a warning: Anthropic's `severity`, or usage below 90% (5h) or 25% (weekly) when it has none. Codex marks the fullest window of a limit the server reports as reached `exhausted`.
+
+### Parsers for custom adapters
+
+The parsers are exported so an application can build adapters for its own providers, for example a Claude Code provider that has an Anthropic OAuth token:
+
+| Export                                          | Reads                                        |
+| ----------------------------------------------- | -------------------------------------------- |
+| `parseAnthropicUsage(payload, now?)`            | `/api/oauth/usage` body                      |
+| `fetchAnthropicUsage(token, signal)`            | Pulls and parses `/api/oauth/usage`          |
+| `isAnthropicOAuthToken(key)`                    | Whether a key is an Anthropic OAuth token    |
+| `parseAnthropicUnifiedHeaders(headers, now?)`   | `anthropic-ratelimit-unified-*`              |
+| `parseAnthropicRateLimitHeaders(headers, now?)` | `anthropic-ratelimit-*`                      |
+| `parseCodexHeaders(headers, now?)`              | `x-codex-*`                                  |
+| `parseCodexRateLimitsEvent(data, now?)`         | `codex.rate_limits` event                    |
+| `parseCodexUsage(payload, now?)`                | `wham/usage` body                            |
+| `fetchCodexUsage(token, signal)`                | Pulls and parses `wham/usage`                |
+| `codexAccountId(token)`                         | ChatGPT account id from a Codex access token |
+| `parseOpenAIRateLimitHeaders(headers, now?)`    | `x-ratelimit-*`                              |
+
+```typescript
+import type { QuotaAdapter } from "pi-quota";
+import { fetchAnthropicUsage, isAnthropicOAuthToken } from "pi-quota/adapters";
+
+const claudeCode: QuotaAdapter = {
+  id: "claude-code",
+  minFetchIntervalMs: 180_000,
+  matches: ({ model }) => model?.api === "claude-code-stream-json",
+  async fetch(t, signal) {
+    const key = (await t.auth?.())?.auth.apiKey;
+    return isAnthropicOAuthToken(key)
+      ? fetchAnthropicUsage(key, signal)
+      : undefined;
+  },
+};
+```
+
 ## Development
 
 ### Prerequisites
@@ -59,4 +114,4 @@ const snapshot = await quota.get({
 - `src/integrations/with-quota`: the pi-ai `Models` binding
 - `src/integrations/coding-agent`: the pi coding agent extension
 
-Tests sit next to the code as `*.test.ts`.
+Tests sit next to the code as `*.test.ts`. Adapter fixtures are in `src/adapters/fixtures`, with their sources in its README.

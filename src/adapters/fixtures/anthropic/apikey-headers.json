@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "headers": {
+    "anthropic-ratelimit-requests-limit": "4000",
+    "anthropic-ratelimit-requests-remaining": "3999",
+    "anthropic-ratelimit-requests-reset": "2025-06-27T02:31:22Z",
+    "anthropic-ratelimit-input-tokens-limit": "20000000",
+    "anthropic-ratelimit-input-tokens-remaining": "20000000",
+    "anthropic-ratelimit-input-tokens-reset": "2025-06-27T02:31:23Z",
+    "anthropic-ratelimit-output-tokens-limit": "2500000",
+    "anthropic-ratelimit-output-tokens-remaining": "2500000",
+    "anthropic-ratelimit-output-tokens-reset": "2025-06-27T02:31:25Z",
+    "anthropic-ratelimit-tokens-limit": "22500000",
+    "anthropic-ratelimit-tokens-remaining": "22500000",
+    "anthropic-ratelimit-tokens-reset": "2025-06-27T02:31:23Z"
+  }
+}
