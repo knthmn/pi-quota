@@ -28,7 +28,7 @@ allowBuilds:
   "pi-quota@git+https://github.com/knthmn/pi-quota.git": true
 ```
 
-The entry has no commit hash, so it covers every tag. While the repository is private, installing needs git credentials for GitHub.
+The entry has no commit hash, so it covers every tag, and it trusts the build of every commit of this repository. The lockfile still pins the installed commit. While the repository is private, installing needs git credentials for GitHub.
 
 Releases are semver tags on `main` (`v0.1.0`, `v0.1.1`, `v0.2.0`, ...). To upgrade, change the tag in the dependency.
 
@@ -149,7 +149,7 @@ const snapshot = await quota.get({
 
 ### Release
 
-Tag the release commit on `main` with the next semver version and push the tag: `git tag v0.1.1 && git push origin v0.1.1`. Keep `version` in `package.json` equal to the latest tag.
+Merge a PR that sets `version` in `package.json` to the next semver version, then tag that commit on `main` and push the tag: `git tag v0.1.1 && git push origin v0.1.1`.
 
 ### Layout
 
