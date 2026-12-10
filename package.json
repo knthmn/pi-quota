@@ -1,8 +1,9 @@
 {
   "name": "pi-quota",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Subscription and rate-limit quota for pi-ai providers",
+  "license": "MIT",
   "keywords": [
     "pi-package"
   ],
@@ -37,6 +38,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "prepare": "vp pack",
     "clean": "rm -rf node_modules dist"
   },
   "devDependencies": {
