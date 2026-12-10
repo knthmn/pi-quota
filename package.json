@@ -1,11 +1,12 @@
 {
   "name": "pi-quota",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Subscription and rate-limit quota for pi-ai providers",
   "keywords": [
     "pi-package"
   ],
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/knthmn/pi-quota.git"
@@ -37,6 +38,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "prepack": "vp pack",
     "clean": "rm -rf node_modules dist"
   },
   "devDependencies": {

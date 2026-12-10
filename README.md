@@ -13,6 +13,25 @@ Subscription and rate-limit quota for [pi-ai](https://github.com/earendil-works/
 
 `@earendil-works/pi-ai` `^1.8.0` is a peer dependency. The package is ESM only.
 
+## Install
+
+The package is not on npm. Install it from a git tag; pnpm builds `dist` on install with the package's `prepack` script:
+
+```sh
+pnpm add github:knthmn/pi-quota#v0.1.0
+```
+
+pnpm runs the build of a git dependency only when the app approves it. Add this to the app's `pnpm-workspace.yaml`, otherwise the install fails with `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`:
+
+```yaml
+allowBuilds:
+  "pi-quota@git+https://github.com/knthmn/pi-quota.git": true
+```
+
+The entry has no commit hash, so it covers every tag, and it trusts the build of every commit of this repository. The lockfile still pins the installed commit. While the repository is private, installing needs git credentials for GitHub.
+
+Releases are semver tags on `main` (`v0.1.0`, `v0.1.1`, `v0.2.0`, ...). To upgrade, change the tag in the dependency.
+
 ## Built-in adapters
 
 `pi-quota/adapters` exports one adapter per pi-ai built-in provider. The tracker uses them after the adapters the application passes. An adapter matches on the model's `api`, the host of its `baseUrl` and the auth type, never on the provider id, so renamed providers (such as connection ids) keep working.
@@ -128,6 +147,10 @@ const snapshot = await quota.get({
 
 `withQuota` reads response headers, provider stream events and final messages of every chat request into the tracker. The account defaults to the model's provider id; pass `account` to map models differently, or return `undefined` to skip a request. Place it under any wrapper that rewrites the provider, such as a tier wrapper. Quota parsing never fails a request.
 
+### Release
+
+Merge a PR that sets `version` in `package.json` to the next semver version, then tag that commit on `main` and push the tag: `git tag v0.1.1 && git push origin v0.1.1`.
+
 ### Layout
 
 - `src/core`: types, tracker, merging
@@ -136,3 +159,7 @@ const snapshot = await quota.get({
 - `src/integrations/coding-agent`: the pi coding agent extension
 
 Tests sit next to the code as `*.test.ts`. Adapter fixtures are in `src/adapters/fixtures`, with their sources in its README.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
