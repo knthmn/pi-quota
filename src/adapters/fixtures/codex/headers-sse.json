@@ -1,0 +1,23 @@
+{
+  "status": 200,
+  "headers": {
+    "x-codex-primary-used-percent": "22",
+    "x-codex-primary-window-minutes": "300",
+    "x-codex-primary-reset-after-seconds": "11511",
+    "x-codex-primary-reset-at": "1788852525",
+    "x-codex-secondary-used-percent": "12.5",
+    "x-codex-secondary-window-minutes": "10080",
+    "x-codex-secondary-reset-after-seconds": "460000",
+    "x-codex-secondary-reset-at": "1789300000",
+    "x-codex-primary-over-secondary-limit-percent": "0",
+    "x-codex-credits-has-credits": "true",
+    "x-codex-credits-unlimited": "false",
+    "x-codex-credits-balance": "9.99",
+    "x-codex-plan-type": "team",
+    "x-codex-active-limit": "codex",
+    "x-codex-bengalfox-primary-used-percent": "80",
+    "x-codex-bengalfox-primary-window-minutes": "300",
+    "x-codex-bengalfox-limit-name": "gpt-5.2-codex-sonic",
+    "x-codex-turn-state": "gAAAAABqn4w3"
+  }
+}

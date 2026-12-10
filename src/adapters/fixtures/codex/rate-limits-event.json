@@ -1,0 +1,17 @@
+{
+  "type": "codex.rate_limits",
+  "plan_type": "plus",
+  "rate_limits": {
+    "allowed": true,
+    "limit_reached": false,
+    "primary": {
+      "used_percent": 42,
+      "window_minutes": 60,
+      "reset_at": 1700000000
+    },
+    "secondary": null
+  },
+  "code_review_rate_limits": null,
+  "credits": { "has_credits": true, "unlimited": false, "balance": "123" },
+  "promo": null
+}

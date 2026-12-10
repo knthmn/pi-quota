@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "headers": {
+    "x-ratelimit-limit-requests": "3500",
+    "x-ratelimit-limit-tokens": "90000",
+    "x-ratelimit-remaining-requests": "3499",
+    "x-ratelimit-remaining-tokens": "89985",
+    "x-ratelimit-reset-requests": "17ms",
+    "x-ratelimit-reset-tokens": "6m0s"
+  }
+}
