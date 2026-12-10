@@ -68,6 +68,27 @@ const claudeCode: QuotaAdapter = {
 };
 ```
 
+## pi coding agent extension
+
+The package is also a pi package. Install it with `pi install`, from npm once it is published or from a checkout:
+
+```sh
+pi install git:github.com/knthmn/pi-quota
+pi install ./pi-quota
+```
+
+It shows quota for providers that have an adapter and shows nothing for the others, such as pi-claude-code.
+
+- **Footer status** for the current model's provider, such as `5h 23% · 7d 39% (resets 14:00)`. A window at `warning` or `exhausted` shows that word. Windows that are not enforced, such as disabled Anthropic extra usage, are left out of the footer. It updates after each response, on session start and on `/model`.
+- **`/quota`** lists each configured provider that has an adapter: every window with percent used, reset time, source and age. `/quota --refresh` pulls each provider's usage endpoint, within the adapter's minimum fetch interval and any rate-limit block.
+- Nothing enters the model context.
+
+Quota comes from response headers (`after_provider_response`), provider stream events (`provider_stream_event`) and assistant messages (`message_end`). Pulls use the provider's own credentials (`ctx.modelRegistry.getProviderAuth`). The account key is the provider id.
+
+The state is kept in `pi-quota-cache.json` in pi's agent directory (`~/.pi/agent`, or `PI_CODING_AGENT_DIR`). Parallel pi processes share it: each write takes a lock file next to it, merges its entry with the stored one and replaces the file atomically, and each process re-reads the file before a pull, so the last pull time and rate-limit blocks hold across processes. A missing or damaged file reads as empty.
+
+To embed the extension with other options, `pi-quota/coding-agent` exports `createQuotaExtension({ cache, cachePath, adapters })` and `fileQuotaCache(path)`.
+
 ## Development
 
 ### Prerequisites
