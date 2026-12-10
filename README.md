@@ -15,7 +15,7 @@ Subscription and rate-limit quota for [pi-ai](https://github.com/earendil-works/
 
 ## Install
 
-The package is not on npm. Install it from a git tag; pnpm builds `dist` on install with the package's `prepare` script:
+The package is not on npm. Install it from a git tag; pnpm builds `dist` on install with the package's `prepack` script:
 
 ```sh
 pnpm add github:knthmn/pi-quota#v0.1.0
@@ -123,8 +123,6 @@ vp check     # format, lint and type-check
 vp test      # unit tests, with a JUnit report in test-results/
 vp pack      # build dist/ with ESM and type declarations
 ```
-
-`vp install` also runs `vp pack` through the `prepare` script. CI installs with `--ignore-scripts` and builds only in the `build` job.
 
 Run `vp check --fix` to apply formatting.
 
