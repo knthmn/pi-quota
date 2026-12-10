@@ -35,6 +35,23 @@ Run `vp check --fix` to apply formatting.
 
 GitHub Actions runs on every pull request and on demand: `bearer-sast`, `code-quality` (`vp check`), `test` (`vp test`) and `build` (`vp pack`).
 
+### Usage with pi-ai `Models`
+
+```ts
+import { createQuotaTracker, memoryQuotaCache } from "pi-quota";
+import { withQuota } from "pi-quota/with-quota";
+
+const quota = createQuotaTracker({ cache: memoryQuotaCache() });
+const agentModels = withTiers(withQuota(models, quota), tierOptions);
+const snapshot = await quota.get({
+  account: "claude-code",
+  provider: "claude-code",
+  auth: () => models.getAuth("claude-code"),
+});
+```
+
+`withQuota` reads response headers, provider stream events and final messages of every chat request into the tracker. The account defaults to the model's provider id; pass `account` to map models differently, or return `undefined` to skip a request. Place it under any wrapper that rewrites the provider, such as a tier wrapper. Quota parsing never fails a request.
+
 ### Layout
 
 - `src/core`: types, tracker, merging
