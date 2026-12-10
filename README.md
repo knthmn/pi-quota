@@ -158,10 +158,8 @@ Merge a PR that sets `version` in `package.json` to the next semver version, the
 - `src/integrations/with-quota`: the pi-ai `Models` binding
 - `src/integrations/coding-agent`: the pi coding agent extension
 
-Tests sit next to the code as `*.test.ts`.
+Tests sit next to the code as `*.test.ts`. Adapter fixtures are in `src/adapters/fixtures`, with their sources in its README.
 
 ## License
 
 MIT, see [LICENSE](LICENSE).
-
-Tests sit next to the code as `*.test.ts`. Adapter fixtures are in `src/adapters/fixtures`, with their sources in its README.
