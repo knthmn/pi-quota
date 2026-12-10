@@ -1,0 +1,15 @@
+node_modules/
+
+dist/
+
+coverage
+test-results/
+
+/.vscode
+/.idea
+/*.iml
+/CLAUDE.md
+/AGENTS.md
+
+.DS_Store
+.vitest/
