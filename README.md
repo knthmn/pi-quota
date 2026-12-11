@@ -15,22 +15,26 @@ Subscription and rate-limit quota for [pi-ai](https://github.com/earendil-works/
 
 ## Install
 
-The package is not on npm. Install it from a git tag; pnpm builds `dist` on install with the package's `prepack` script:
+The package is not on npm. Each release is a GitHub release with the packed package attached, `dist` included. Depend on its tarball URL:
 
 ```sh
-pnpm add github:knthmn/pi-quota#v0.1.0
+pnpm add https://github.com/knthmn/pi-quota/releases/download/v0.1.1/pi-quota-0.1.1.tgz
 ```
 
-pnpm runs the build of a git dependency only when the app approves it. Add this to the app's `pnpm-workspace.yaml`, otherwise the install fails with `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`:
+The tarball runs no script on install, so it also works with `--ignore-scripts`. To upgrade, change both version numbers in the URL. The [releases page](https://github.com/knthmn/pi-quota/releases) lists the versions.
+
+Installing from a git tag also works, as long as the install runs scripts: pnpm builds `dist` with the package's `prepack` script. It does not work with `--ignore-scripts`.
+
+```sh
+pnpm add github:knthmn/pi-quota#v0.1.1
+```
+
+pnpm builds a git dependency only when the app approves it in `pnpm-workspace.yaml`. The entry has no commit hash, so it covers every tag:
 
 ```yaml
 allowBuilds:
   "pi-quota@git+https://github.com/knthmn/pi-quota.git": true
 ```
-
-The entry has no commit hash, so it covers every tag, and it trusts the build of every commit of this repository. The lockfile still pins the installed commit. While the repository is private, installing needs git credentials for GitHub.
-
-Releases are semver tags on `main` (`v0.1.0`, `v0.1.1`, `v0.2.0`, ...). To upgrade, change the tag in the dependency.
 
 ## Built-in adapters
 
@@ -149,7 +153,10 @@ const snapshot = await quota.get({
 
 ### Release
 
-Merge a PR that sets `version` in `package.json` to the next semver version, then tag that commit on `main` and push the tag: `git tag v0.1.1 && git push origin v0.1.1`.
+1. Merge a PR that sets `version` in `package.json` to the next semver version.
+2. Tag that commit on `main` and push the tag: `git tag v0.1.2 && git push origin v0.1.2`.
+
+The `Release` workflow then checks that the tag matches the `package.json` version and is on `main`, runs `vp check` and `vp test`, packs the package and creates the GitHub release with `pi-quota-<version>.tgz`. Only the final release step gets write access to the repository. A version with a pre-release suffix, such as `0.2.0-rc.1`, is published as a pre-release. A tag that does not match fails the workflow and publishes nothing.
 
 ### Layout
 
